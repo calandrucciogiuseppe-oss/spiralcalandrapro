@@ -1,0 +1,26 @@
+﻿{
+  "id": "/index.html",
+  "name": "SpiralCalandraPro v4.0",
+  "short_name": "SpiralCalandra",
+  "description": "Progettazione e Calandratura Scale a Chiocciola - Giuseppe Calandruccio",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#1e293b",
+  "icons": [
+    {
+      "src": "/icona_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icona_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

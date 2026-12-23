@@ -1,0 +1,134 @@
+﻿<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icona_512.png"><link rel="apple-touch-icon" href="icona_512.png"><title>SpiralCalandraPro v4.0 Mobile</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:#0f172a;color:#f8fafc;padding-bottom:65px}
+header{background:#1e293b;padding:12px 16px;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:16px;color:#38bdf8}.badge{padding:8px;text-align:center;font-weight:700;font-size:13px;background:#16a34a}
+.tab{display:none;padding:12px}.tab.active{display:block}.card{background:#1e293b;border-radius:10px;padding:12px;margin-bottom:12px;border:1px solid #334155}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;font-size:11px;color:#94a3b8;margin-bottom:4px}
+input,select{width:100%;padding:9px;border-radius:8px;border:1px solid #475569;background:#334155;color:#fff;font-size:15px}
+.row{display:flex;gap:8px;margin-top:10px}button{flex:1;padding:10px;border:none;border-radius:8px;font-weight:700;color:#fff;background:#2563eb;cursor:pointer}
+.box{font-family:monospace;font-size:12px;line-height:1.5;white-space:pre-wrap;background:#0b1120;padding:10px;border-radius:8px;border:1px solid #334155}
+canvas{width:100%;height:290px;background:#0b1120;border-radius:8px;touch-action:none;display:block}canvas.light{background:#fff}
+nav{position:fixed;bottom:0;left:0;right:0;background:#1e293b;border-top:1px solid #334155;display:flex}
+nav button{border-radius:0;background:transparent;color:#94a3b8;padding:12px;border-top:3px solid transparent}nav button.active{color:#fff;background:#172554;border-top-color:#38bdf8}
+</style></head><body>
+<header><div><h1>SpiralCalandraPro v4.0</h1><small style="color:#94a3b8">By Giuseppe Calandruccio</small></div><div style="display:flex;gap:6px;align-items:center">
+<span id="licBadge" onclick="apriLicenza()" style="background:#ca8a04;color:#fff;padding:6px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer">PROVA: 14 gg</span>
+<button style="flex:0 0 auto;padding:8px 12px" onclick="window.print()">PDF</button>
+</div></header>
+<div id="modalLic" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.95);z-index:99;padding:20px;align-items:center;justify-content:center">
+  <div style="background:#1e293b;border:1px solid #475569;border-radius:12px;padding:18px;max-width:420px;width:100%">
+    <h2 style="margin:0 0 6px;color:#38bdf8;font-size:16px">ATTIVAZIONE LICENZA ANDROID</h2>
+    <p id="msgTrial" style="margin:0 0 12px;font-size:12.5px;font-weight:700;color:#4ade80"></p>
+    <label>ID Univoco di questo Dispositivo:</label>
+    <div style="display:flex;gap:6px;margin-bottom:12px">
+      <input id="devId" readonly style="font-family:monospace;font-weight:700;background:#0f172a">
+      <button style="flex:0 0 85px;background:#475569" onclick="navigator.clipboard.writeText(devId.value);alert(\'ID Copiato!\')">Copia ID</button>
+    </div>
+    <label>Inserisci Codice Seriale (GC-XXXX-XXXX-XXXX):</label>
+    <input id="inpKey" placeholder="GC-XXXX-XXXX-XXXX" style="font-family:monospace;text-transform:uppercase;margin-bottom:12px">
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <button style="background:#2563eb" onclick="attivaKey()">Attiva Seriale</button>
+      <button id="btnContProva" style="background:#16a34a" onclick="chiudiLicenza()">Continua Prova</button>
+    </div>
+    <button style="width:100%;background:#0e7490" onclick="mailLicenza()">Richiedi Codice via Email (1 Clic)</button>
+  </div>
+</div>
+<div id="bt" class="badge">PASSAGGIO TESTA: -- cm</div>
+<div id="t1" class="tab active"><div class="card"><div class="g2">
+<div><label>Cliente</label><input id="cli" placeholder="Mario Rossi" oninput="calc()"></div>
+<div><label>Forma</label><select id="frm" onchange="calc()"><option value="0">Tonda</option><option value="1">Quadra</option></select></div>
+<div><label>Altezza (cm)</label><input type="number" id="alt" value="300" oninput="alzM=0;calc()"></div>
+<div><label>Alzata Des. (cm)</label><input type="number" id="azd" value="20" step="0.5" oninput="alzM=0;calc()"></div>
+<div><label>Diametro/Lato (cm)</label><input type="number" id="dia" value="140" oninput="calc()"></div>
+<div><label>Palo (cm)</label><input type="number" id="pal" value="11.4" step="0.1" oninput="calc()"></div>
+<div><label>Spessore (cm)</label><input type="number" id="spe" value="4" step="0.2" oninput="calc()"></div>
+<div><label>Sbarco (°)</label><input type="number" id="sba" value="90" step="5" oninput="calc()"></div>
+</div><div class="row"><button style="background:#475569" onclick="alzM=Math.max(4,(alzM||st.nA)-1);calc()">-1 Alz</button><button onclick="alzM=0;calc()">Auto</button><button style="background:#475569" onclick="alzM=(alzM||st.nA)+1;calc()">+1 Alz</button></div></div>
+<div class="card"><div id="outT" class="box"></div><div class="row"><button style="background:#0f766e" onclick="dxf('gradino')">DXF Gradino</button><button style="background:#0f766e" onclick="dxf('sbarco')">DXF Sbarco</button></div></div></div>
+<div id="t2" class="tab"><div class="card"><canvas id="c3"></canvas></div><div class="card"><canvas id="c2" class="light"></canvas></div></div>
+<div id="t3" class="tab"><div class="card"><div class="g2"><div><label>Cad. Gradino ()</label><input type="number" id="pg" value="160" oninput="calc()"></div><div><label>Sbarco ()</label><input type="number" id="ps" value="280" oninput="calc()"></div><div><label>Corrimano (/m)</label><input type="number" id="pc" value="180" oninput="calc()"></div><div><label>Posa ()</label><input type="number" id="pp" value="450" oninput="calc()"></div></div><div id="outP" class="box" style="margin-top:10px"></div><div class="row"><button style="background:#16a34a" onclick="wa()">WhatsApp</button></div></div></div>
+<nav><button id="n1" class="active" onclick="tab(1)">1. CALCOLO</button><button id="n2" onclick="tab(2)">2. 3D & PIANTA</button><button id="n3" onclick="tab(3)">3. PREVENTIVO</button></nav>
+<script>
+let alzM=0, rY=35, rX=22, st={};
+function tab(n){ [1,2,3].forEach(i=>{document.getElementById('t'+i).classList.toggle('active',i===n);document.getElementById('n'+i).classList.toggle('active',i===n);}); if(n===2){d3();d2();} }
+function calc(){
+  const H=+alt.value||300, aD=+azd.value||20, D=+dia.value||140, dP=+pal.value||11.4, sp=+spe.value||4, sB=+sba.value||90, qd=frm.value==='1';
+  const nA=alzM>0?alzM:Math.max(4,Math.round(H/aD)), nG=nA-1, aR=H/nA, dist=aR-sp, pN=(D-dP)/2, rC=(dP/2)+pN*(2/3);
+  const ped=(2*Math.PI*rC)/13, ang=(ped/(2*Math.PI*rC))*360, rT=(ang*nG)+sB, rE=D/2, pE=(360/ang)*aR;
+  const inc=Math.atan(pE/(2*Math.PI*rE)), rCal=rE/Math.pow(Math.cos(inc),2), sv=(Math.sqrt(Math.pow(2*Math.PI*rE,2)+pE*pE)*((ang*nG)/360))/100;
+  const pTesta=(Math.floor(360/ang)*aR)-sp;
+  st={H,D,dP,sp,sB,qd,nA,nG,aR,dist,pN,rC,ang,rT,rE,rCal,sv,pTesta};
+  bt.style.background=pTesta>=200?'#16a34a':(pTesta>=190?'#d97706':'#dc2626');
+  bt.textContent='PASSAGGIO TESTA: '+pTesta.toFixed(1)+' cm';
+  outT.textContent=`Alzate: ${nA} (${nG} grad + sbarco)\nAlzata: ${aR.toFixed(2)} cm | Distanziale: ${dist.toFixed(2)} cm\nPassaggio utile: ${pN.toFixed(1)} cm | Angolo: ${ang.toFixed(2)}°\nRaggio Calandra R: ${rCal.toFixed(1)} cm (Ø ${(rCal*2).toFixed(1)} cm)\nSviluppo corrimano: ${sv.toFixed(2)} m | Foro: ${D+6}x${D+6} cm`;
+  const imp=(nG*(+pg.value||0))+(+ps.value||0)+(sv*(+pc.value||0))+(+pp.value||0);
+  outP.textContent=`PREVENTIVO - ${cli.value||'Cliente'}\nImponibile:  ${imp.toFixed(2)}\nIVA 22%:     ${(imp*0.22).toFixed(2)}\nTOTALE:      ${(imp*1.22).toFixed(2)}`;
+  if(t2.classList.contains('active')){d3();d2();}
+}
+function prj(x,y,z,sc,cx,cy){ const rx=rX*Math.PI/180,ry=rY*Math.PI/180,x1=x*Math.cos(ry)-z*Math.sin(ry),z1=x*Math.sin(ry)+z*Math.cos(ry),y2=y*Math.cos(rx)-z1*Math.sin(rx); return {x:cx+x1*sc,y:cy-y2*sc}; }
+function d3(){
+  c3.width=c3.clientWidth*2; c3.height=c3.clientHeight*2; const g=c3.getContext('2d'); g.clearRect(0,0,c3.width,c3.height);
+  const sc=(Math.min(c3.width,c3.height)/Math.max(st.D,st.H))*0.72, cx=c3.width/2, cy=c3.height/2+20;
+  const pB=prj(0,-st.H/2,0,sc,cx,cy), pT=prj(0,st.H/2+85,0,sc,cx,cy); g.strokeStyle='#94a3b8'; g.lineWidth=Math.max(6,st.dP*sc); g.beginPath(); g.moveTo(pB.x,pB.y); g.lineTo(pT.x,pT.y); g.stroke();
+  let a=90, pts=[];
+  for(let i=1;i<=st.nG;i++){
+    const y=(i*st.aR)-st.H/2, a1=a*Math.PI/180, a2=(a+st.ang)*Math.PI/180, aM=(a1+a2)/2;
+    const p0=prj(0,y,0,sc,cx,cy), p1=prj(st.rE*Math.cos(a1),y,st.rE*Math.sin(a1),sc,cx,cy), p2=prj(st.rE*Math.cos(a2),y,st.rE*Math.sin(a2),sc,cx,cy);
+    g.fillStyle='rgba(37,99,235,0.78)'; g.strokeStyle='#e2e8f0'; g.lineWidth=2; g.beginPath(); g.moveTo(p0.x,p0.y); g.lineTo(p1.x,p1.y); g.lineTo(p2.x,p2.y); g.closePath(); g.fill(); g.stroke();
+    const cb=prj((st.rE-3)*Math.cos(aM),y,(st.rE-3)*Math.sin(aM),sc,cx,cy), ct=prj((st.rE-3)*Math.cos(aM),y+85,(st.rE-3)*Math.sin(aM),sc,cx,cy);
+    g.strokeStyle='#cbd5e1'; g.beginPath(); g.moveTo(cb.x,cb.y); g.lineTo(ct.x,ct.y); g.stroke(); pts.push(ct); a+=st.ang;
+  }
+  if(pts.length>1){ g.strokeStyle='#f59e0b'; g.lineWidth=5; g.beginPath(); g.moveTo(pts[0].x,pts[0].y); pts.forEach(p=>g.lineTo(p.x,p.y)); g.stroke(); }
+}
+function d2(){
+  c2.width=c2.clientWidth*2; c2.height=c2.clientHeight*2; const g=c2.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c2.width,c2.height);
+  const cx=c2.width/2, cy=c2.height/2, rE=(Math.min(c2.width,c2.height)/2)-35, sc=rE/st.rE;
+  g.strokeStyle='#1e293b'; g.lineWidth=3; if(st.qd)g.strokeRect(cx-rE,cy-rE,rE*2,rE*2); else{g.beginPath();g.arc(cx,cy,rE,0,Math.PI*2);g.stroke();}
+  let a=90; for(let i=1;i<=st.nG;i++){ const a1=a*Math.PI/180,a2=(a+st.ang)*Math.PI/180; g.fillStyle='rgba(37,99,235,0.15)'; g.beginPath(); g.moveTo(cx,cy); g.arc(cx,cy,rE,a1,a2); g.closePath(); g.fill(); g.stroke(); a+=st.ang; }
+  g.fillStyle='#475569'; g.beginPath(); g.arc(cx,cy,(st.dP/2)*sc,0,Math.PI*2); g.fill();
+}
+function dxf(t){
+  const ang=t==='sbarco'?st.sB:st.ang, h=ang/2, r1=-h*Math.PI/180, r2=h*Math.PI/180, rP=st.dP*5, rE=st.D*5;
+  const txt=`0\nSECTION\n2\nENTITIES\n0\nCIRCLE\n8\nPALO\n10\n0\n20\n0\n30\n0\n40\n${rP.toFixed(2)}\n0\nLINE\n8\nBORDO\n10\n${(rP*Math.cos(r1)).toFixed(2)}\n20\n${(rP*Math.sin(r1)).toFixed(2)}\n11\n${(rE*Math.cos(r1)).toFixed(2)}\n21\n${(rE*Math.sin(r1)).toFixed(2)}\n0\nLINE\n8\nBORDO\n10\n${(rP*Math.cos(r2)).toFixed(2)}\n20\n${(rP*Math.sin(r2)).toFixed(2)}\n11\n${(rE*Math.cos(r2)).toFixed(2)}\n21\n${(rE*Math.sin(r2)).toFixed(2)}\n0\nARC\n8\nBORDO\n10\n0\n20\n0\n30\n0\n40\n${rE.toFixed(2)}\n50\n${(-h).toFixed(2)}\n51\n${h.toFixed(2)}\n0\nENDSEC\n0\nEOF`;
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'application/dxf'})); a.download=`${cli.value||'Scala'}_${t}_1a1.dxf`; a.click();
+}
+function wa(){ window.open('https://wa.me'); }
+let dg=false,lx=0,ly=0; c3.onpointerdown=e=>{dg=true;lx=e.clientX;ly=e.clientY;}; window.onpointerup=()=>dg=false;
+c3.onpointermove=e=>{if(!dg)return;rY+=(e.clientX-lx)*0.6;rX=Math.max(-85,Math.min(89,rX+(e.clientY-ly)*0.5));lx=e.clientX;ly=e.clientY;d3();};
+let rimastiGg = 14, attesoKey = "";
+async function sha256Hex(str){ const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)); return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("").toUpperCase(); }
+async function initLicenza(){
+  let id = localStorage.getItem("scp4_dev_id");
+  if(!id){ const raw = navigator.userAgent + "|" + screen.width + "x" + screen.height + "|" + Math.random(); const hx = (await sha256Hex(raw)).slice(0,12); id = hx.slice(0,4)+"-"+hx.slice(4,8)+"-"+hx.slice(8,12); localStorage.setItem("scp4_dev_id", id); }
+  devId.value = id;
+  const khx = (await sha256Hex(id + "|GIUSEPPE_CALANDRUCCIO_SPIRAL_2026_PRO")).slice(0,12);
+  attesoKey = "GC-" + khx.slice(0,4) + "-" + khx.slice(4,8) + "-" + khx.slice(8,12);
+  let first = localStorage.getItem("scp4_first_run");
+  if(!first){ first = new Date().toISOString().slice(0,10); localStorage.setItem("scp4_first_run", first); }
+  const diff = Math.floor((new Date() - new Date(first)) / 86400000);
+  rimastiGg = Math.max(0, 14 - diff);
+  const savedKey = localStorage.getItem("scp4_active_key");
+  if(savedKey === attesoKey){ licBadge.textContent = "LICENZA ATTIVA"; licBadge.style.background = "#16a34a"; return; }
+  licBadge.textContent = rimastiGg > 0 ? ("PROVA: " + rimastiGg + " gg") : "PROVA SCADUTA";
+  licBadge.style.background = rimastiGg > 0 ? "#ca8a04" : "#dc2626";
+  if(rimastiGg <= 0) apriLicenza();
+}
+function apriLicenza(){
+  if(localStorage.getItem("scp4_active_key") === attesoKey){ alert("Licenza definitiva gia attiva su questo dispositivo!"); return; }
+  msgTrial.style.color = rimastiGg > 0 ? "#4ade80" : "#f87171";
+  msgTrial.textContent = rimastiGg > 0 ? ("Prova gratuita: " + rimastiGg + " giorni rimasti su 14.") : "Periodo di prova terminato. Inserisci il codice seriale.";
+  btnContProva.style.display = rimastiGg > 0 ? "block" : "none";
+  modalLic.style.display = "flex";
+}
+function chiudiLicenza(){ if(rimastiGg > 0) modalLic.style.display = "none"; }
+function attivaKey(){
+  if(inpKey.value.trim().toUpperCase() === attesoKey){ localStorage.setItem("scp4_active_key", attesoKey); licBadge.textContent = "LICENZA ATTIVA"; licBadge.style.background = "#16a34a"; modalLic.style.display = "none"; alert("Licenza definitiva attivata!"); }
+  else alert("Codice seriale non valido per questo ID dispositivo.");
+}
+function mailLicenza(){ const txt = encodeURIComponent("Buongiorno Giuseppe Calandruccio,\n\nrichiedo il Codice Seriale Android per SpiralCalandraPro v4.0.\nID Dispositivo: " + devId.value); location.href = "mailto:calandruccio.peppe@libero.it?subject=Attivazione%20Android%20SpiralCalandraPro&body=" + txt; }
+initLicenza();
+calc();
+</script></body></html>
+
+
